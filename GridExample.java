@@ -18,6 +18,7 @@ public class GridExample {
             current = 24;
             int[] positions = new int[49];
             positions[current] = 1;
+            positions[34]= 2;
             JFrame frame = new JFrame("GridLayout Example");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             JPanel panel = new JPanel(new GridLayout(7, 7, 2, 2));
@@ -26,9 +27,7 @@ public class GridExample {
             ActionMap actionMap = panel.getActionMap();
 
             
-            for (int i = 1; i <= 49; i++) {
-                panel.add(new JButton("Cell " + positions[i - 1]));
-            }
+            updateGrid(panel, positions);
             frame.add(panel);
             frame.setSize(800, 800);
             frame.setLocationRelativeTo(null);
@@ -42,11 +41,17 @@ public class GridExample {
                     if(current >= 7) {
                         positions[current] = 0;
                         temp -= 7;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[temp] = 1;
                         
                     }
                     else {
                         temp = 42+current;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[current] = 0;
                         positions[temp] = 1;
                     }
@@ -64,11 +69,17 @@ public class GridExample {
                     if(current < 42) {
                         positions[current] = 0;
                         temp += 7;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[temp] = 1;
                         
                     }
                     else {
                         temp = current-42;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[current] = 0;
                         positions[temp] = 1;
                     }
@@ -84,11 +95,17 @@ public class GridExample {
                     if(current % 7 != 0) {
                         positions[current] = 0;
                         temp -= 1;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[temp] = 1;
                         
                     }
                     else {
                         temp = current+6;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[current] = 0;
                         positions[temp] = 1;
                     }
@@ -104,11 +121,17 @@ public class GridExample {
                     if(current % 7 != 6) {
                         positions[current] = 0;
                         temp += 1;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[temp] = 1;
-                        
+                
                     }
                     else {
                         temp = current-6;
+                        if(positions[temp]==2){
+                            temp = current;
+                        }
                         positions[current] = 0;
                         positions[temp] = 1;
                     }
@@ -127,7 +150,12 @@ public class GridExample {
             if (positions[i] == 1) {
                 panel.add(k);
                 k.setBackground(new Color(255, 0, 0)); // Set background color to red for the current cell
-            } else {
+            } 
+            else if(positions[i] == 2){
+                panel.add(k);
+                k.setBackground(new Color(0, 0, 0)); // Set background color to black for the next cell
+            }
+            else {
                 panel.add(k);
                 k.setBackground(new Color(255,255,255));
             }
