@@ -29,6 +29,10 @@ public class GridExample {
             current = 24;
             int[] positions = new int[row*row];
             positions[current] = 1;
+            for (int i=0; i<225;i++){
+                if (i%15 == 0 || (i+1) % 15 == 0) positions[i] = 2;
+                if (i < 15 || i > 210) positions[i] = 2;
+            }
             positions[34]= 2;
             row = 15;
             JFrame frame = new JFrame("GridLayout Example");
