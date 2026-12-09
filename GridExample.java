@@ -1,6 +1,5 @@
 import java.awt.Color;
 import java.awt.GridLayout;
-
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
 import javax.swing.InputMap;
@@ -13,26 +12,17 @@ import javax.swing.SwingUtilities;
 import java.awt.event.ActionEvent;
 public class GridExample {
     static int current = 24;
+    static int row = 15;
     public static void main(String[] args) {
-
-        System.out.println("Welcome to our Escape Room!");
-        System.out.println("Credits: Bradley Zhong and Evan Spirin");
-        System.out.println("---------- CONTROLS ----------");
-        System.out.println("W - Move Up");
-        System.out.println("A - Move Left");
-        System.out.println("S - Move Down");
-        System.out.println("D - Move Right");
-
-        int score = 0;
-
         SwingUtilities.invokeLater(() -> {
             current = 24;
-            int[] positions = new int[49];
+            int[] positions = new int[row*row];
             positions[current] = 1;
             positions[34]= 2;
+            row = 15;
             JFrame frame = new JFrame("GridLayout Example");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
-            JPanel panel = new JPanel(new GridLayout(7, 7, 2, 2));
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            JPanel panel = new JPanel(new GridLayout(row, row, 1, 1));
             frame.add(panel);
             InputMap inputMap = panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
             ActionMap actionMap = panel.getActionMap();
@@ -49,9 +39,9 @@ public class GridExample {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     int temp = current;
-                    if(current >= 7) {
+                    if(current >= row) {
                         positions[current] = 0;
-                        temp -= 7;
+                        temp -= row;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -59,7 +49,7 @@ public class GridExample {
                         
                     }
                     else {
-                        temp = 42+current;
+                        temp = (int) Math.pow(row, 2)-row + current;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -68,7 +58,7 @@ public class GridExample {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
-                    System.out.println("W pressed, current position: " + temp);
+                    
                     
                 }
             });
@@ -77,9 +67,9 @@ public class GridExample {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     int temp = current;
-                    if(current < 42) {
+                    if(current < (int) Math.pow(row, 2)-row) {
                         positions[current] = 0;
-                        temp += 7;
+                        temp += row;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -87,7 +77,7 @@ public class GridExample {
                         
                     }
                     else {
-                        temp = current-42;
+                        temp = current-row*row+row;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -96,7 +86,6 @@ public class GridExample {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
-                    
                 }
             });
             inputMap.put(KeyStroke.getKeyStroke("A"), "APressed");
@@ -104,7 +93,7 @@ public class GridExample {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     int temp = current;
-                    if(current % 7 != 0) {
+                    if(current % row != 0) {
                         positions[current] = 0;
                         temp -= 1;
                         if(positions[temp]==2){
@@ -114,7 +103,7 @@ public class GridExample {
                         
                     }
                     else {
-                        temp = current+6;
+                        temp = current+row-1;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -130,7 +119,7 @@ public class GridExample {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     int temp = current;
-                    if(current % 7 != 6) {
+                    if(current % row != row - 1) {
                         positions[current] = 0;
                         temp += 1;
                         if(positions[temp]==2){
@@ -140,7 +129,7 @@ public class GridExample {
                 
                     }
                     else {
-                        temp = current-6;
+                        temp = current-row+1;
                         if(positions[temp]==2){
                             temp = current;
                         }
@@ -157,7 +146,7 @@ public class GridExample {
     public static void updateGrid(JPanel panel, int[] positions) {
         panel.removeAll();
         panel.setOpaque(true);
-        for (int i = 0; i < 49; i++) {
+        for (int i = 0; i < row * row; i++) {
             JButton k = new JButton("Cell " + positions[i]);
             if (positions[i] == 1) {
                 panel.add(k);
