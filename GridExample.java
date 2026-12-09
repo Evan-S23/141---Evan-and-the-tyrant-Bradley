@@ -23,6 +23,8 @@ public class GridExample {
         System.out.println("S - Move Down");
         System.out.println("D - Move Right");
 
+        int score = 0;
+
         SwingUtilities.invokeLater(() -> {
             current = 24;
             int[] positions = new int[49];
