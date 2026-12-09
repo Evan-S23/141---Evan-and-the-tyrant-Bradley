@@ -14,13 +14,22 @@ import java.awt.event.ActionEvent;
 public class GridExample {
     static int current = 24;
     public static void main(String[] args) {
+
+        System.out.println("Welcome to our Escape Room!");
+        System.out.println("Credits: Bradley Zhong and Evan Spirin");
+        System.out.println("---------- CONTROLS ----------");
+        System.out.println("W - Move Up");
+        System.out.println("A - Move Left");
+        System.out.println("S - Move Down");
+        System.out.println("D - Move Right");
+
         SwingUtilities.invokeLater(() -> {
             current = 24;
             int[] positions = new int[49];
             positions[current] = 1;
             positions[34]= 2;
             JFrame frame = new JFrame("GridLayout Example");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
             JPanel panel = new JPanel(new GridLayout(7, 7, 2, 2));
             frame.add(panel);
             InputMap inputMap = panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -85,6 +94,7 @@ public class GridExample {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
+                    
                 }
             });
             inputMap.put(KeyStroke.getKeyStroke("A"), "APressed");
