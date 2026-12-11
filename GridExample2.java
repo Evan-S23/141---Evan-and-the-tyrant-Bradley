@@ -11,20 +11,21 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.event.ActionEvent;
 public class GridExample2 {
-    static int current = 24;
-    static int row = 15;
+    static int runtime = 0;
+    static int current = 0;
+    static int row = 20;
     static int[] positions = new int[row*row];
     static int[] wallpositions = new int[row*4 - 2];
-    static String[] walldirections = {"W", "S", "A", "D"};
+    static String[] walldirections = {"W", "S", "A", "D","WA", "WD", "SA", "SD"};
     public static void makeborder(){
         int index = 0;
-         for (int i=0; i<225;i++){
-                if (i%15 == 0 || (i+1) % 15 == 0) {positions[i] = 2;
+         for (int i=0; i<Math.pow(row, 2);i++){
+                if (i%row == 0 || (i+1) % row == 0) {positions[i] = 2;
                     wallpositions[index] = i; 
                     index++;
 
                 }
-                else if (i < 15 || i > 210) {positions[i] = 2;
+                else if (i < row || i > Math.pow(row, 2) - row) {positions[i] = 2;
                     wallpositions[index] = i;
                      index++;
 
@@ -44,12 +45,20 @@ public class GridExample2 {
         System.out.println("D - Move Right");
         
         SwingUtilities.invokeLater(() -> {
-            current = 24;
+            current = 0;
             positions[current] = 1;
            
             positions[34]= 2;
             makeborder();
             makewalls();
+            while(true){
+                int something = (int)(Math.random()*Math.pow(row, 2));
+                if(positions[something] == 0){
+                    positions[something] = 1;
+                    current = something;
+                    break;
+                }
+            }
             JFrame frame = new JFrame("GridLayout Example");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             JPanel panel = new JPanel(new GridLayout(row, row, 1, 1));
@@ -256,29 +265,53 @@ public class GridExample2 {
                 }
             }
         }
+        else if(direction.equals("WA")) {
+            position = nextposition(position, "W", positions);
+            position = nextposition(position, "A", positions);
+        }
+        else if(direction.equals("WD")) {
+            position = nextposition(position, "W", positions);
+            position = nextposition(position, "D", positions);
+        }
+        else if(direction.equals("SA")) {
+            position = nextposition(position, "S", positions);
+            position = nextposition(position, "A", positions);
+        }
+        else if(direction.equals("SD")) {
+            position = nextposition(position, "S", positions);
+            position = nextposition(position, "D", positions);
+        }
         return position;
     }
     public static void makewalls(){
-        int numberOfWalls = (int) (Math.random()*8+4);
+        int numberOfWalls = (int) (Math.random()*8+6);
         for(int i = 0; i < numberOfWalls; i++){
             int wallLenth = (int) (Math.random()*3+2);
             int wallStart = wallpositions[(int) (Math.random()*wallpositions.length)];
-            int wallDirection = (int) (Math.random()*4);
+            int wallDirection = (int) (Math.random()*8);
+            runtime = 0;
             while ( trywall(wallStart, walldirections[wallDirection], wallLenth) == false){
-                wallDirection = (int) (Math.random()*4);
+                wallDirection = (int) (Math.random()*8);
                 System.out.println("wallDirection: " + wallDirection);
-                
+                if (runtime > 1000){
+                    break;
+                }
+                runtime++;
             }
             for(int j = 0; j < wallLenth; j++){
                 wallStart = nextposition(wallStart, walldirections[wallDirection], positions);
                 positions[wallStart] = 2;
             }
-            while(Math.random() < 0.7){
-                wallLenth = (int) (Math.random()*3+2);
-                wallDirection = (int) (Math.random()*4);
+            while(Math.random() < 0.6){
+                wallLenth = (int) (Math.random()*6+4);
+                wallDirection = (int) (Math.random()*8);
                 while ( trywall(wallStart, walldirections[wallDirection], wallLenth) == false){
-                    wallDirection = (int) (Math.random()*4);
+                    wallDirection = (int) (Math.random()*8);
                     System.out.println("wallDirection: " + wallDirection);
+                    if (runtime > 1000){
+                        break;
+                    }
+                    runtime++;
                 }
                 for(int j = 0; j < wallLenth; j++){
                     wallStart = nextposition(wallStart, walldirections[wallDirection], positions);
@@ -293,6 +326,7 @@ public class GridExample2 {
             for(int i = 0; i < wallLenth; i++){
                 temp = nextposition(temp, direction, positions);
                 if(temp == wallStart){
+                    
                     return false;
                 }
             }
