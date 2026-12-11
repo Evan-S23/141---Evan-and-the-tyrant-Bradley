@@ -10,15 +10,19 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.event.ActionEvent;
-import javax.swing.ImageIcon
+import javax.swing.ImageIcon;
 
-public class GridExample2 {
+public class GridExample {
+    static int[] jumper = {2,0};
     static int runtime = 0;
     static int current = 0;
     static int row = 20;
     static int[] positions = new int[row*row];
     static int[] wallpositions = new int[row*4 - 2];
     static String[] walldirections = {"W", "S", "A", "D","WA", "WD", "SA", "SD"};
+
+    static int lastDirection;
+
     public static void makeborder(){
         int index = 0;
          for (int i=0; i<Math.pow(row, 2);i++){
@@ -35,6 +39,23 @@ public class GridExample2 {
             }
     }
     
+    public static void jump(int direction, int position) {
+        int[] updater = new int[2];
+
+        for(int i=0; i<2; i++) {
+            int temp = nextposition(position, walldirections[direction], positions);
+            updater[i] = positions[temp];
+        }
+
+        if (updater == jumper) {
+           current =  nextposition(nextposition(position, walldirections[direction], positions), walldirections[direction], positions);
+            
+        }
+        else {
+            current = position;
+        }
+    }
+
     public static void main(String[] args) {
         int score = 0;
 
@@ -100,7 +121,7 @@ public class GridExample2 {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
-                    
+                    lastDirection = 1;
                     
                 }
             });
@@ -126,6 +147,18 @@ public class GridExample2 {
                         positions[current] = 0;
                         positions[temp] = 1;
                     }
+                    updateGrid(panel, positions);
+                    updatecurrent(temp);
+                    lastDirection = 2;
+                }
+                
+            });
+            inputMap.put(KeyStroke.getKeyStroke("SPACE"), "SpacePressed");
+            actionMap.put("SpacePressed", new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    int temp = current;
+                    jump(lastDirection, temp);
                     updateGrid(panel, positions);
                     updatecurrent(temp);
                 }
@@ -154,6 +187,7 @@ public class GridExample2 {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
+                    lastDirection = 3;
                 }
             });
             inputMap.put(KeyStroke.getKeyStroke("D"), "DPressed");
@@ -180,6 +214,7 @@ public class GridExample2 {
                     }
                     updateGrid(panel, positions);
                     updatecurrent(temp);
+                    lastDirection = 4;
                 }
             });
             
@@ -201,8 +236,8 @@ public class GridExample2 {
             } 
             else if(positions[i] == 2){
                 panel.add(k);
-                // k.setBackground(new Color(0, 0, 0)); // Set background color to black for the next cell
-                k.setIcon(barrier);
+                k.setBackground(new Color(0, 0, 0)); // Set background color to black for the next cell
+                // k.setIcon(barrier);
                 
             }
             else {
