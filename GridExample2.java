@@ -10,6 +10,8 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.event.ActionEvent;
+import javax.swing.ImageIcon
+
 public class GridExample2 {
     static int runtime = 0;
     static int current = 0;
@@ -188,17 +190,25 @@ public class GridExample2 {
         panel.setOpaque(true);
         for (int i = 0; i < row * row; i++) {
             JButton k = new JButton("Cell " + positions[i]);
+            ImageIcon player = new ImageIcon("fun1.jpg");
+            ImageIcon barrier = new ImageIcon("barrier.png");
+            ImageIcon coin = new ImageIcon("coin.png");
+
             if (positions[i] == 1) {
                 panel.add(k);
-                k.setBackground(new Color(255, 0, 0)); // Set background color to red for the current cell
+                k.setBackground(new Color(135, 255, 177)); // Sets current cell to player.png and bg color to teal
+                k.setIcon(player);
             } 
             else if(positions[i] == 2){
                 panel.add(k);
-                k.setBackground(new Color(0, 0, 0)); // Set background color to black for the next cell
+                // k.setBackground(new Color(0, 0, 0)); // Set background color to black for the next cell
+                k.setIcon(barrier);
+                
             }
             else {
                 panel.add(k);
                 k.setBackground(new Color(255,255,255));
+                k.setIcon(null);
             }
             
         }
