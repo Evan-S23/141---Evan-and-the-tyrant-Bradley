@@ -382,7 +382,7 @@ public static void moveplayer(int direction){
             else{
                 int tempdir = 0;
                 do{tempdir = (int)(Math.random()*8);}
-                while(Math.abs(enemycurrent- current)<Math.abs(othernextposition(enemycurrent,walldirections[tempdir], positions)-current) || 
+                while(Math.abs(enemycurrent%row- current%row)<Math.abs(othernextposition(enemycurrent,walldirections[tempdir], positions)%row-current%row) || 
             Math.abs((int)(enemycurrent/row)- (int)(current/row))<Math.abs((int)(othernextposition(enemycurrent,walldirections[tempdir], positions)/row)-(int)(current/row)));
                 moveenemy(enemycurrent, tempdir);
             }
