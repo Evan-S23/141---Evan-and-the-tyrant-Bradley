@@ -28,7 +28,14 @@ public class evilgame {
     static int lastDirection = 1;
     static int enemycurrent = 0;
     static JButton[] cells = new JButton[row * row];
-        public static void initializeGrid() {
+    static ImageIcon coinIcon = new ImageIcon(evilgame.class.getResource("coin.png")); // Load the coin image
+    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("fun1.jpg")); // Load the player image
+    static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png")); // Load the enemy image
+
+    static int[] coins = new int[row * row];
+    static String collecttext = "Coin collected!";
+
+    public static void initializeGrid() {
         panel.removeAll();
 
         for (int i = 0; i < row * row; i++) {
@@ -54,6 +61,16 @@ public class evilgame {
                 }
             }
     }
+
+    public static void makecoins() {
+        for (int i = 0; i < coins.length; i++) {
+            if (positions[i] == 0 && Math.random() < 0.1) {
+                coins[i] = 1;
+                // positions[i] = 3; // Set the position to 3 for coin
+            }
+        }
+    }
+
     public static void otherjump(int direction, int pos) {
         int[] updater = {0,0};
         int temp = pos;
@@ -62,10 +79,14 @@ public class evilgame {
             updater[i] = positions[temp];
         }
 
-        if (updater[0] == jumper[0] && updater[1] == jumper[1]) {
+        if (updater[0] == jumper[0] && updater[1] != 2/* == jumper[1] */) {
            current =  othernextposition(othernextposition(pos, walldirections[direction], positions), walldirections[direction], positions);
            positions[pos] = 0;
            positions[current] = 1;
+           if (coins[current] == 1) {
+               coins[current] = 0;
+               System.out.println(collecttext);
+           }    
         }
         updateGrid();
     }
@@ -84,6 +105,7 @@ public class evilgame {
             positions[34]= 2;
             makeborder();
             makewalls();
+            makecoins();
             while(true){
                 int something = (int)(Math.random()*Math.pow(row, 2));
                 if(positions[something] == 0){
@@ -223,10 +245,12 @@ public class evilgame {
         for (int i = 0; i < positions.length; i++) {
 
             Color color;
+            cells[i].setIcon(null); // Reset the icon for each cell
 
             switch (positions[i]) {
                 case 1:
                     color = new Color(135, 255, 177); // player
+                    cells[i].setIcon(playerIcon); // Set the player icon
                     break;
 
                 case 2:
@@ -235,6 +259,7 @@ public class evilgame {
 
                 case 4:
                     color = Color.RED;               // enemy
+                    cells[i].setIcon(enemyIcon); // Set the enemy icon
                     break;
 
                 case 5:
@@ -243,13 +268,19 @@ public class evilgame {
 
                 default:
                     color = new Color(200, 200, 200); // floor
+                    
+                    if (coins[i] == 1) {
+                        color = new Color(255, 223, 0); // coin
+                        cells[i].setIcon(coinIcon);
+                    }
+                    
             }
-
             cells[i].setBackground(color);
         }
 
         panel.repaint();
     }
+
     public static void makewalls() {
     int rooms = (int)(Math.random() * 3) + 2;
     for(int r = 0; r < rooms; r++) {
@@ -297,9 +328,16 @@ public class evilgame {
 public static void moveplayer(int direction){
         int temp = othernextposition(current,walldirections[direction],positions);
         if(positions[temp] == 2){temp = current;}
+
         positions[current] = 0;
         positions[temp] = 1;
         current = temp;
+
+        if (coins[current] == 1) {
+            coins[current] = 0; // Remove the coin
+            System.out.println(collecttext);
+        }
+
         updateGrid();
     }
 
