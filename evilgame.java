@@ -35,6 +35,8 @@ public class evilgame {
     static int[] coins = new int[row * row];
     static String collecttext = "Coin collected!";
 
+    static int[] traps = new int[row * row];
+
     public static void initializeGrid() {
         panel.removeAll();
 
@@ -49,12 +51,14 @@ public class evilgame {
     public static void makeborder(){
         int index = 0;
          for (int i=0; i<Math.pow(row, 2);i++){
-                if (i%row == 0 || (i+1) % row == 0) {positions[i] = 2;
+                if (i%row == 0 || (i+1) % row == 0) {
+                    positions[i] = 2;
                     wallpositions[index] = i; 
                     index++;
 
                 }
-                else if (i < row || i > Math.pow(row, 2) - row) {positions[i] = 2;
+                else if (i < row || i > Math.pow(row, 2) - row) {
+                    positions[i] = 2;
                     wallpositions[index] = i;
                      index++;
 
@@ -66,10 +70,19 @@ public class evilgame {
         for (int i = 0; i < coins.length; i++) {
             if (positions[i] == 0 && Math.random() < 0.1) {
                 coins[i] = 1;
-                // positions[i] = 3; // Set the position to 3 for coin
             }
         }
     }
+
+    public static void maketraps() {
+        for (int i = 0; i < coins.length; i++) {
+            if (positions[i] == 0 && Math.random() < 0.1 && coins[i] != 1) {
+                traps[i] = 1;
+                // positions[i] = 3; // Mark the trap position in the positions array
+            }
+        }
+    }
+    
 
     public static void otherjump(int direction, int pos) {
         int[] updater = {0,0};
@@ -106,6 +119,7 @@ public class evilgame {
             makeborder();
             makewalls();
             makecoins();
+            maketraps();
             while(true){
                 int something = (int)(Math.random()*Math.pow(row, 2));
                 if(positions[something] == 0){
@@ -257,6 +271,10 @@ public class evilgame {
                     color = new Color(40, 40, 40);   // wall
                     break;
 
+                // case 3:
+                //     color = new Color(180, 180, 180);   // trap
+                //     break;
+
                 case 4:
                     color = Color.RED;               // enemy
                     cells[i].setIcon(enemyIcon); // Set the enemy icon
@@ -272,6 +290,9 @@ public class evilgame {
                     if (coins[i] == 1) {
                         color = new Color(255, 223, 0); // coin
                         cells[i].setIcon(coinIcon);
+                    }
+                    if (traps[i] == 1) {
+                        color = new Color(180, 180, 180); // trap
                     }
                     
             }
