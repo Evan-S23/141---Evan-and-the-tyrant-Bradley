@@ -32,6 +32,9 @@ public class evilgame {
     static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("fun1.jpg")); // Load the player image
     static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png")); // Load the enemy image
 
+    static long slowUntil = 0;
+    static long nextSlowMoveAt = 0; 
+    
     static int[] coins = new int[row * row];
     static String collecttext = "Coin collected!";
 
@@ -75,8 +78,8 @@ public class evilgame {
     }
 
     public static void maketraps() {
-        for (int i = 0; i < coins.length; i++) {
-            if (positions[i] == 0 && Math.random() < 0.1 && coins[i] != 1) {
+        for (int i = 0; i < traps.length; i++) {
+            if (positions[i] == 0 && Math.random() < 0.1 && traps[i] != 1) {
                 traps[i] = 1;
                 // positions[i] = 3; // Mark the trap position in the positions array
             }
@@ -99,7 +102,12 @@ public class evilgame {
            if (coins[current] == 1) {
                coins[current] = 0;
                System.out.println(collecttext);
-           }    
+           }  
+            if (traps[current] == 1) {
+                traps[current] = 0;
+                slowUntil = System.currentTimeMillis() + 3000; // slow for 3 seconds
+                nextSlowMoveAt = 0;
+            }
         }
         updateGrid();
     }
@@ -347,6 +355,9 @@ public class evilgame {
             }
         }}}
 public static void moveplayer(int direction){
+        long now = System.currentTimeMillis();
+        if (now < slowUntil && now < nextSlowMoveAt) return;
+        if (now < slowUntil) nextSlowMoveAt = now + 400; // slower step interval
         int temp = othernextposition(current,walldirections[direction],positions);
         if(positions[temp] == 2){temp = current;}
 
@@ -357,6 +368,11 @@ public static void moveplayer(int direction){
         if (coins[current] == 1) {
             coins[current] = 0; // Remove the coin
             System.out.println(collecttext);
+        }
+        if (traps[current] == 1) {
+                traps[current] = 0;
+                slowUntil = System.currentTimeMillis() + 3000; // slow for 3 seconds
+                nextSlowMoveAt = 0;
         }
 
         updateGrid();
