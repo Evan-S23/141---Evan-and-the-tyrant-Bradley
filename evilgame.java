@@ -1,3 +1,4 @@
+//894 imports
 import java.awt.Color;
 import java.awt.GridLayout;
 import javax.swing.AbstractAction;
@@ -22,6 +23,7 @@ import javax.swing.JTextField;
 // import java.awt.GridLayout; // not used
 
 public class evilgame {
+    //500 globals as it is impossible to code without making everything a function
     static boolean enemySpawned = false;
     static Timer enemyTimer;
     static int score = 0;
@@ -47,7 +49,7 @@ public class evilgame {
     static int[] traps = new int[row * row];
     static JFrame frame = new JFrame("Escape Room");
     static boolean lost = false;
-
+//creates a grid of row^2 buttons
     public static void initializeGrid() {
         panel.removeAll();
         for (int i = 0; i < row * row; i++) {
@@ -59,6 +61,7 @@ public class evilgame {
             panel.add(button);
         }
     }
+    // sets values in positions to walls if they are on the edge
     public static void makeborder() {
         int index = 0;
          for (int i=0; i<Math.pow(row, 2);i++) {
@@ -88,6 +91,7 @@ public class evilgame {
             }
         }
     }
+    // checks whether the cells in the direction of a jump are a wall and a blank in that order and then updates pos.
     public static void otherjump(int direction, int pos) {
         int[] updater = {0,0};
         int temp = pos;
@@ -121,6 +125,7 @@ public class evilgame {
         }
         updateGrid();
     }
+    //exact same thing as startgame but here to have a main
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> startGame());
     }
@@ -170,6 +175,7 @@ public class evilgame {
 
     updateGrid();
 }
+//returns the next position based on a direction of motion -- fun recursivity too
 public static int othernextposition(int position, String direction, int[] positions) {
     if(direction.equals("W")) {
         if(position >= row) {
@@ -221,6 +227,7 @@ public static int othernextposition(int position, String direction, int[] positi
     }
     return position;
 }
+//changes cell color based on the positions array
 public static void updateGrid() {
     for (int i = 0; i < positions.length; i++) {
         Color color;
@@ -255,7 +262,9 @@ public static void updateGrid() {
     scoreLabel.setText("Score: " + score);
     panel.repaint();
 }
+// creates walls
 public static void makewalls() {
+    //makes rectangular rooms
     int rooms = Math.max(2, row / 8);
     for(int r = 0; r < rooms; r++) {
         int roomWidth =(int)(Math.random() * Math.max(3, row / 6))+ Math.max(3, row / 10);
@@ -264,12 +273,14 @@ public static void makewalls() {
         roomHeight = Math.min(roomHeight, row / 2);
         int startX =(int)(Math.random() * (row - roomWidth - 2)) + 1;
         int startY =(int)(Math.random() * (row - roomHeight - 2)) + 1;
+        //looks at the whole area of the room and sets only the edges to walls
         for(int y = startY; y < startY + roomHeight; y++) {
             for(int x = startX; x < startX + roomWidth; x++) {
                 if(y == startY || y == startY + roomHeight - 1 ||x == startX ||x == startX + roomWidth - 1) {
                     positions[y * row + x] = 2;
                 }
             }}}
+    //makes some number of walls and then lets them branch
     int numberOfWalls =(int)(12 * ((row * row) / 400.0));
     numberOfWalls = Math.max(numberOfWalls, row / 2);
     for(int i = 0; i < numberOfWalls; i++) {
@@ -302,7 +313,7 @@ public static void makewalls() {
         }
     }
 }
-
+//moves the player in a direction and then checks for traps and coins
 public static void moveplayer(int direction) {
         long now = System.currentTimeMillis();
         if (now < slowUntil && now < nextSlowMoveAt) return;
@@ -331,6 +342,7 @@ public static void moveplayer(int direction) {
         }
         updateGrid();
     }
+    // forgot whether we used this but it just makes sure that walls dont overlap
 public static boolean trywall(int wallStart, String direction, int wallLenth){
     int temp = wallStart;
     try{
@@ -346,6 +358,7 @@ public static boolean trywall(int wallStart, String direction, int wallLenth){
         return false;
     }
 }
+// generic bfs, but it includes diagonal movements and is thus cooler
 public static int[] findroute(int start, int end) {
     if(start < 0 || start >= positions.length ||
     end < 0 || end >= positions.length){
@@ -383,6 +396,7 @@ public static int[] findroute(int start, int end) {
         }}
     return new int[0];
 }
+// spawns the enemy
 public static void evilcreature() {
         if(enemySpawned) {
         return;
@@ -391,6 +405,7 @@ public static void evilcreature() {
     enemySpawned = true;
     int starting = 0;
     int runtime = 0;
+    //chooses a valid start position by checking whether the square is empty and whether it is far enough from the player
     while(positions[starting] != 0 || findroute(starting, current).length < 4){
         starting = (int)(Math.random()*Math.pow(row, 2));
         System.out.println("position: " + starting);
@@ -401,21 +416,23 @@ public static void evilcreature() {
             break;
         }
     }
+    //draws the enemy
     positions[starting] = 4;
     enemycurrent = starting;
     enemyTimer = new Timer(1000, e -> {
-        int[] route =
-            findroute(enemycurrent, current);
+        int[] route = findroute(enemycurrent, current);
         if(route.length > 0){
             moveenemy(enemycurrent, route[0]);
         }
         else{
+            //when bfs doesnt work(player is behind a wall) it will move randomly; the pos is closer to the player pos
             int tempdir = 0;
             do{tempdir = (int)(Math.random()*8);}
             while(Math.abs(enemycurrent%row- current%row)<Math.abs(othernextposition(enemycurrent,walldirections[tempdir], positions)%row-current%row) ||
         Math.abs((int)(enemycurrent/row)- (int)(current/row))<Math.abs((int)(othernextposition(enemycurrent,walldirections[tempdir], positions)/row)-(int)(current/row)));
             moveenemy(enemycurrent, tempdir);
         }
+        // fires a bullet if the x/y coords are equal
         if(enemycurrent%row == current %row  ){
             if(enemycurrent < current){firebullet(enemycurrent, "S");}
             if(enemycurrent > current){firebullet(enemycurrent, "W");}
@@ -430,8 +447,10 @@ public static void evilcreature() {
     });
     enemyTimer.start();
 }
+//creates a bullet object and gives it a timer, it will move in a direction for 9 squares and will kill anything it touches
         public static void firebullet(int startPos, String direction) {
         Timer bulletTimer = new Timer(300, null);
+        //finals are arrays so that the clock can update them repeatedly
         final int[] bulletPos = {startPos};
         final int[] distance = {0};
         bulletTimer.addActionListener(e -> {
@@ -470,6 +489,7 @@ public static void evilcreature() {
         });
         bulletTimer.start();
     }
+    //moves enemy along the bfs route and checks whether it is touching the player.
     public static void moveenemy(int start, int dir){
         if(lost == true){
             return;
@@ -490,6 +510,7 @@ public static void evilcreature() {
     }
         updateGrid();
     }
+    //creates the menu screen with the option to change game size and restart/quit
     public static void mainmenu(){
         if(lost == false){
             return;
@@ -526,6 +547,7 @@ public static void evilcreature() {
         quitButton.addActionListener(e -> System.exit(0));
         menu.setVisible(true);
     }
+    //resets all the global vars and calls the start
     public static void restartGame() {
         enemySpawned = false;
         if(enemyTimer != null){
@@ -545,6 +567,7 @@ public static void evilcreature() {
 
         startGame();
     }
+    //Sets up the key action events
     public static void setupControls() {
         InputMap inputMap =
             panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
