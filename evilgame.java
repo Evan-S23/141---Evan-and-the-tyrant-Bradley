@@ -37,7 +37,7 @@ public class evilgame {
     static int enemycurrent = 0;
     static JButton[] cells = new JButton[row * row];
     static ImageIcon coinIcon = new ImageIcon(evilgame.class.getResource("coin.png"));
-    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("fun1.jpg"));
+    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("player.png"));
     static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png"));
     static long slowUntil = 0;
     static long nextSlowMoveAt = 0;
@@ -106,6 +106,12 @@ public class evilgame {
             if (traps[current] == 1) {
                 traps[current] = 0;
                 slowUntil = System.currentTimeMillis() + 3000;
+                if (score - 5 >= 0) {
+                    score -= 5;
+                } else {
+                    score = 0;
+                }
+                scoreLabel.setText("Score: " + score);
                 nextSlowMoveAt = 0;
             }
         }
@@ -306,9 +312,15 @@ public static void moveplayer(int direction){
             System.out.println(collecttext);
         }
         if (traps[current] == 1) {
-                traps[current] = 0;
-                slowUntil = System.currentTimeMillis() + 3000;
-                nextSlowMoveAt = 0;
+            traps[current] = 0;
+            slowUntil = System.currentTimeMillis() + 3000;
+            if (score - 5 >= 0) {
+                score -= 5;
+            } else {
+                score = 0;
+            }
+            scoreLabel.setText("Score: " + score);
+            nextSlowMoveAt = 0;
         }
         updateGrid();
     }
