@@ -37,8 +37,8 @@ public class evilgame {
     static int enemycurrent = 0;
     static JButton[] cells = new JButton[row * row];
     static ImageIcon coinIcon = new ImageIcon(evilgame.class.getResource("coin.png"));
-    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("player.png"));
-    static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png"));
+    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("baez.png"));
+    static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("evilbaez.png"));
     static long slowUntil = 0;
     static long nextSlowMoveAt = 0;
     static int[] coins = new int[row * row];
