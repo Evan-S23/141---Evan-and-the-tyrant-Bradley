@@ -11,6 +11,7 @@ Bradley -
 Coins, Traps, Score, Art, movement
 
 Controls:
+
 WASD - movement
 
 SPACE - jump -- in the direction of last movement input, only works if next to a one wide wall
