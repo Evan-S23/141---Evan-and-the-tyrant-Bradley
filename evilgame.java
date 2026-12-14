@@ -15,8 +15,16 @@ import java.util.LinkedList;
 import java.util.Queue;
 import javax.swing.ImageIcon;
 import javax.swing.Timer;
-
+import javax.swing.JLabel;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import javax.swing.JTextField;
+import java.awt.GridLayout;
 public class evilgame {
+    static boolean enemySpawned = false;
+    static Timer enemyTimer;
+    static int score = 0;
+    static JLabel scoreLabel = new JLabel("Score: 0");
     static int[] jumper = {2,0};
     static int runtime = 0;
     static int current = 0;
@@ -28,25 +36,23 @@ public class evilgame {
     static int lastDirection = 1;
     static int enemycurrent = 0;
     static JButton[] cells = new JButton[row * row];
-    static ImageIcon coinIcon = new ImageIcon(evilgame.class.getResource("coin.png")); // Load the coin image
-    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("fun1.jpg")); // Load the player image
-    static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png")); // Load the enemy image
-
+    static ImageIcon coinIcon = new ImageIcon(evilgame.class.getResource("coin.png"));
+    static ImageIcon playerIcon = new ImageIcon(evilgame.class.getResource("fun1.jpg"));
+    static ImageIcon enemyIcon = new ImageIcon(evilgame.class.getResource("rock.png"));
     static long slowUntil = 0;
-    static long nextSlowMoveAt = 0; 
-    
+    static long nextSlowMoveAt = 0;
     static int[] coins = new int[row * row];
     static String collecttext = "Coin collected!";
-
     static int[] traps = new int[row * row];
-
+    static JFrame frame = new JFrame("Escape Room");
+    static boolean lost =false;
     public static void initializeGrid() {
         panel.removeAll();
-
         for (int i = 0; i < row * row; i++) {
             JButton button = new JButton();
             button.setFocusable(false);
-
+            button.setBorderPainted(false);
+            button.setFocusPainted(false);
             cells[i] = button;
             panel.add(button);
         }
@@ -56,19 +62,16 @@ public class evilgame {
          for (int i=0; i<Math.pow(row, 2);i++){
                 if (i%row == 0 || (i+1) % row == 0) {
                     positions[i] = 2;
-                    wallpositions[index] = i; 
+                    wallpositions[index] = i;
                     index++;
-
                 }
                 else if (i < row || i > Math.pow(row, 2) - row) {
                     positions[i] = 2;
                     wallpositions[index] = i;
                      index++;
-
                 }
             }
     }
-
     public static void makecoins() {
         for (int i = 0; i < coins.length; i++) {
             if (positions[i] == 0 && Math.random() < 0.1) {
@@ -76,17 +79,13 @@ public class evilgame {
             }
         }
     }
-
     public static void maketraps() {
         for (int i = 0; i < traps.length; i++) {
             if (positions[i] == 0 && Math.random() < 0.1 && traps[i] != 1) {
                 traps[i] = 1;
-                // positions[i] = 3; // Mark the trap position in the positions array
             }
         }
     }
-    
-
     public static void otherjump(int direction, int pos) {
         int[] updater = {0,0};
         int temp = pos;
@@ -94,154 +93,104 @@ public class evilgame {
             temp = othernextposition(temp, walldirections[direction], positions);
             updater[i] = positions[temp];
         }
-
-        if (updater[0] == jumper[0] && updater[1] != 2/* == jumper[1] */) {
+        if (updater[0] == jumper[0] && updater[1] != 2) {
            current =  othernextposition(othernextposition(pos, walldirections[direction], positions), walldirections[direction], positions);
            positions[pos] = 0;
            positions[current] = 1;
            if (coins[current] == 1) {
                coins[current] = 0;
-               System.out.println(collecttext);
-           }  
+                score += 10;
+                scoreLabel.setText("Score: " + score);
+                System.out.println(collecttext);
+           }
             if (traps[current] == 1) {
                 traps[current] = 0;
-                slowUntil = System.currentTimeMillis() + 3000; // slow for 3 seconds
+                slowUntil = System.currentTimeMillis() + 3000;
                 nextSlowMoveAt = 0;
             }
         }
         updateGrid();
     }
     public static void main(String[] args) {
-        System.out.println("Welcome to our Escape Room!");
-        System.out.println("Credits: Bradley Zhong and Evan Spirin");
-        System.out.println("---------- CONTROLS ----------");
-        System.out.println("W - Move Up");
-        System.out.println("A - Move Left");
-        System.out.println("S - Move Down");
-        System.out.println("D - Move Right");
-        SwingUtilities.invokeLater(() -> {
-            current = 0;
-            positions[current] = 1;
-           
-            positions[34]= 2;
-            makeborder();
-            makewalls();
-            makecoins();
-            maketraps();
-            while(true){
-                int something = (int)(Math.random()*Math.pow(row, 2));
-                if(positions[something] == 0){
-                    positions[something] = 1;
-                    current = something;
-                    break;
-                }
-            }
-            JFrame frame = new JFrame("GridLayout Example");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            
-            frame.add(panel);
-            InputMap inputMap = panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-            ActionMap actionMap = panel.getActionMap();
-            
-            frame.add(panel);
-            frame.setSize(800, 800);
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-            initializeGrid();
-            inputMap.put(KeyStroke.getKeyStroke("B"), "UpPressed");
-            actionMap.put("UpPressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    evilcreature();
-                    updateGrid();
-                }
-            });
-            inputMap.put(KeyStroke.getKeyStroke("W"), "WPressed");
-            actionMap.put("WPressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    moveplayer(0);
-                    lastDirection = 0;
-                }
-            });
-
-            inputMap.put(KeyStroke.getKeyStroke("S"), "SPressed");
-            actionMap.put("SPressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    moveplayer(1);
-                    lastDirection = 1;
-                }
-            });
-
-            inputMap.put(KeyStroke.getKeyStroke("A"), "APressed");
-            actionMap.put("APressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    moveplayer(2);
-                    lastDirection = 2;
-                }
-            });
-
-            inputMap.put(KeyStroke.getKeyStroke("D"), "DPressed");
-            actionMap.put("DPressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    moveplayer(3);
-                    lastDirection = 3;
-                }
-            });
-            inputMap.put(KeyStroke.getKeyStroke("SPACE"), "SpacePressed");
-            actionMap.put("SpacePressed", new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    int temp = current;
-                    otherjump(lastDirection, temp);
-                    updateGrid();
-                    
-                }
-            });
-        });
+        SwingUtilities.invokeLater(() -> startGame());
     }
+    public static void startGame() {
+
+    positions = new int[row * row];
+    coins = new int[row * row];
+    traps = new int[row * row];
+    wallpositions = new int[row * 4 - 2];
+
+    panel = new JPanel(new GridLayout(row, row, 1, 1));
+    cells = new JButton[row * row];
+
+    frame = new JFrame("Escape Room");
+
+    initializeGrid();
+
+    makeborder();
+    makewalls();
+    makecoins();
+    maketraps();
+
+    while (true) {
+        int pos = (int)(Math.random() * positions.length);
+
+        if (positions[pos] == 0) {
+            positions[pos] = 1;
+            current = pos;
+            break;
+        }
+    }
+
+    scoreLabel = new JLabel("Score: 0");
+    scoreLabel.setFont(new Font("Arial", Font.BOLD, 20));
+    scoreLabel.setHorizontalAlignment(JLabel.CENTER);
+
+    frame.setLayout(new BorderLayout());
+    frame.add(scoreLabel, BorderLayout.NORTH);
+    frame.add(panel, BorderLayout.CENTER);
+
+    setupControls();
+
+    frame.setSize(800, 800);
+    frame.setLocationRelativeTo(null);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setVisible(true);
+
+    updateGrid();
+}
     public static int othernextposition(int position, String direction, int[] positions) {
         if(direction.equals("W")) {
             if(position >= row) {
                 position -= row;
-                
             }
             else {
                 position = (int) Math.pow(row, 2)-row + position;
-                
             }
         }
         else if(direction.equals("S")) {
             if(position < (int) Math.pow(row, 2)-row) {
                 position += row;
-                
             }
             else {
                 position = position-row*row+row;
-                
             }
         }
         else if(direction.equals("A")) {
             if(position % row != 0) {
                 position -= 1;
-                
             }
             else {
                 position = position+row-1;
-                
             }
         }
         else if(direction.equals("D")) {
             if(position % row != row - 1) {
                 position += 1;
-                
             }
             else {
                 position = position-row+1;
-                
             }
         }
         else if(direction.equals("WA")){
@@ -263,128 +212,112 @@ public class evilgame {
         return position;
     }
     public static void updateGrid() {
-
         for (int i = 0; i < positions.length; i++) {
-
             Color color;
-            cells[i].setIcon(null); // Reset the icon for each cell
-
+            cells[i].setIcon(null);
             switch (positions[i]) {
                 case 1:
-                    color = new Color(135, 255, 177); // player
-                    cells[i].setIcon(playerIcon); // Set the player icon
+                    color = new Color(135, 255, 177);
+                    cells[i].setIcon(playerIcon);
                     break;
-
                 case 2:
-                    color = new Color(40, 40, 40);   // wall
+                    color = new Color(40, 40, 40);
                     break;
-
-                // case 3:
-                //     color = new Color(180, 180, 180);   // trap
-                //     break;
-
                 case 4:
-                    color = Color.RED;               // enemy
-                    cells[i].setIcon(enemyIcon); // Set the enemy icon
+                    color = Color.RED;
+                    cells[i].setIcon(enemyIcon);
                     break;
-
                 case 5:
-                    color = new Color(200, 150, 150); // bullet
+                    color = new Color(200, 150, 150);
                     break;
-
                 default:
-                    color = new Color(200, 200, 200); // floor
-                    
+                    color = new Color(200, 200, 200);
                     if (coins[i] == 1) {
-                        color = new Color(255, 223, 0); // coin
+                        color = new Color(255, 223, 0);
                         cells[i].setIcon(coinIcon);
                     }
                     if (traps[i] == 1) {
-                        color = new Color(180, 180, 180); // trap
+                        color = new Color(180, 180, 180);
                     }
-                    
             }
             cells[i].setBackground(color);
         }
-
+        scoreLabel.setText("Score: " + score);
         panel.repaint();
     }
-
     public static void makewalls() {
-    int rooms = (int)(Math.random() * 3) + 2;
-    for(int r = 0; r < rooms; r++) {
-        int roomWidth = (int)(Math.random() * 4) + 3;
-        int roomHeight = (int)(Math.random() * 4) + 3;
-        int startX = (int)(Math.random() * (row - roomWidth - 2)) + 1;
-        int startY = (int)(Math.random() * (row - roomHeight - 2)) + 1;
-        for(int y = startY; y < startY + roomHeight; y++) {
-            for(int x = startX; x < startX + roomWidth; x++) {
-                if(y == startY ||y == startY + roomHeight - 1 ||x == startX ||x == startX + roomWidth - 1) {
-                    positions[y * row + x] = 2;
+        int rooms = Math.max(2, row / 8);
+        for(int r = 0; r < rooms; r++) {
+            int roomWidth =(int)(Math.random() * Math.max(3, row / 6))+ Math.max(3, row / 10);
+            int roomHeight =(int)(Math.random() * Math.max(3, row / 6))+ Math.max(3, row / 10);
+            roomWidth = Math.min(roomWidth, row / 2);
+            roomHeight = Math.min(roomHeight, row / 2);
+            int startX =(int)(Math.random() * (row - roomWidth - 2)) + 1;
+            int startY =(int)(Math.random() * (row - roomHeight - 2)) + 1;
+            for(int y = startY; y < startY + roomHeight; y++) {
+                for(int x = startX; x < startX + roomWidth; x++) {
+                    if(y == startY || y == startY + roomHeight - 1 ||x == startX ||x == startX + roomWidth - 1) {
+                        positions[y * row + x] = 2;
+                    }
+                }}}
+        int numberOfWalls =(int)(12 * ((row * row) / 400.0));
+        numberOfWalls = Math.max(numberOfWalls, row / 2);
+        for(int i = 0; i < numberOfWalls; i++) {
+            int wallStart;
+            if(Math.random() < 0.7) {
+                wallStart = wallpositions[(int)(Math.random() * wallpositions.length)];
+            } 
+            else {
+
+                wallStart =(int)(Math.random() * positions.length);
+                while(positions[wallStart] != 2) {
+                    wallStart =(int)(Math.random() * positions.length);
                 }
-            }}
+            }
+            int wallDirection = (int)(Math.random() * 4);
+            int wallLength =row / 3 +(int)(Math.random() * Math.max(4, row / 2));
+            for(int j = 0; j < wallLength; j++) {
+                wallStart =othernextposition( wallStart, walldirections[wallDirection],positions);
+                positions[wallStart] = 2;
+                if(Math.random() < 0.2) {wallDirection = (int)(Math.random() * 4);}
+                if(Math.random() < 0.1) {
+                    int branchPos = wallStart;
+                    int branchDir = (int)(Math.random() * 4);
+                    int branchLen = Math.max(2, row / 12)+ (int)(Math.random() * Math.max(2, row / 10));
+                    for(int b = 0; b < branchLen; b++) {
+                        branchPos =othernextposition(branchPos,walldirections[branchDir],positions);
+                        positions[branchPos] = 2;
+                    }
+                }}}
     }
-    int numberOfWalls = (int)(Math.random()*6) + 8;
-    for(int i = 0; i < numberOfWalls; i++) {
-        int wallStart;
-        if(Math.random() < 0.7) {
-            wallStart = wallpositions[(int)(Math.random()*wallpositions.length)];
-        }
-        else {
-            wallStart = (int)(Math.random()*positions.length);
-            while(positions[wallStart] != 2){
-                wallStart = (int)(Math.random()*positions.length);
-            }
-        }
-        int wallDirection = (int)(Math.random()*4);
-        int wallLength = (int)(Math.random()*10) + 6;
-        for(int j = 0; j < wallLength; j++) {
-            wallStart = othernextposition(wallStart,walldirections[wallDirection],positions);
-            positions[wallStart] = 2;
-            if(Math.random() < 0.2) {
-                wallDirection = (int)(Math.random()*4);
-            }
-            if(Math.random() < 0.1) {
-                int branchpos = wallStart;
-                int branchdir = (int)(Math.random()*4);
-                int branchlen = (int)(Math.random()*4) + 2;
-                for(int b = 0; b < branchlen; b++) {
-                    branchpos = othernextposition(branchpos,walldirections[branchdir],positions);
-                    positions[branchpos] = 2;
-                }
-            }
-        }}}
 public static void moveplayer(int direction){
         long now = System.currentTimeMillis();
         if (now < slowUntil && now < nextSlowMoveAt) return;
-        if (now < slowUntil) nextSlowMoveAt = now + 400; // slower step interval
+        if (now < slowUntil) nextSlowMoveAt = now + 400;
         int temp = othernextposition(current,walldirections[direction],positions);
         if(positions[temp] == 2){temp = current;}
-
         positions[current] = 0;
         positions[temp] = 1;
         current = temp;
-
         if (coins[current] == 1) {
-            coins[current] = 0; // Remove the coin
+            coins[current] = 0;
+            score += 10;
+            scoreLabel.setText("Score: " + score);
             System.out.println(collecttext);
         }
         if (traps[current] == 1) {
                 traps[current] = 0;
-                slowUntil = System.currentTimeMillis() + 3000; // slow for 3 seconds
+                slowUntil = System.currentTimeMillis() + 3000;
                 nextSlowMoveAt = 0;
         }
-
         updateGrid();
     }
-
     public static boolean trywall(int wallStart, String direction, int wallLenth){
         int temp = wallStart;
         try{
             for(int i = 0; i < wallLenth; i++){
                 temp = othernextposition(temp, direction, positions);
                 if(temp == wallStart){
-                    
                     return false;
                 }
             }
@@ -432,6 +365,11 @@ public static void moveplayer(int direction){
         return new int[0];
     }
     public static void evilcreature(){
+         if(enemySpawned){
+            return;
+        }
+
+        enemySpawned = true;
         int starting = 0;
         int runtime = 0;
         while(positions[starting] != 0 || findroute(starting, current).length < 4){
@@ -446,29 +384,29 @@ public static void moveplayer(int direction){
         }
         positions[starting] = 4;
         enemycurrent = starting;
-        Timer enemyTimer = new Timer(1000, e -> {
-
+        enemyTimer = new Timer(1000, e -> {
             int[] route =
                 findroute(enemycurrent, current);
-
             if(route.length > 0){
                 moveenemy(enemycurrent, route[0]);
             }
             else{
                 int tempdir = 0;
                 do{tempdir = (int)(Math.random()*8);}
-                while(Math.abs(enemycurrent%row- current%row)<Math.abs(othernextposition(enemycurrent,walldirections[tempdir], positions)%row-current%row) || 
+                while(Math.abs(enemycurrent%row- current%row)<Math.abs(othernextposition(enemycurrent,walldirections[tempdir], positions)%row-current%row) ||
             Math.abs((int)(enemycurrent/row)- (int)(current/row))<Math.abs((int)(othernextposition(enemycurrent,walldirections[tempdir], positions)/row)-(int)(current/row)));
                 moveenemy(enemycurrent, tempdir);
             }
             if(enemycurrent%row == current %row  ){
                 if(enemycurrent < current){firebullet(enemycurrent, "S");}
                 if(enemycurrent > current){firebullet(enemycurrent, "W");}
-                
             }
             else if((int)enemycurrent/row == (int)current/row){
                 if(enemycurrent < current){firebullet(enemycurrent, "D");}
                 if(enemycurrent > current){firebullet(enemycurrent, "A");}
+            }
+            if(lost == true){
+                return;
             }
         });
         enemyTimer.start();
@@ -476,7 +414,16 @@ public static void moveplayer(int direction){
         public static void firebullet(int startPos, String direction) {
         Timer bulletTimer = new Timer(300, null);
         final int[] bulletPos = {startPos};
+        final int[] distance = {0};
         bulletTimer.addActionListener(e -> {
+            if(distance[0]>9){
+                positions[bulletPos[0]] = 0;
+                return;
+            }
+            distance[0] +=1;
+            if(lost == true){
+                return;
+            }
             if (positions[bulletPos[0]] == 5) {
                 positions[bulletPos[0]] = 0;
             }
@@ -488,6 +435,11 @@ public static void moveplayer(int direction){
             }
             if (nextPos == current) {
                 System.out.println("Game Over");
+                frame.dispose();
+                if(!lost){
+                    lost = true;
+                    mainmenu();
+                }
                 bulletTimer.stop();
                 return;
             }
@@ -497,21 +449,133 @@ public static void moveplayer(int direction){
             }
             updateGrid();
         });
-
         bulletTimer.start();
     }
     public static void moveenemy(int start, int dir){
-
+        if(lost == true){
+            return;
+        }
         positions[start] = 0;
-
         enemycurrent =
             othernextposition(start,walldirections[dir],positions);
-
         positions[enemycurrent] = 4;
         if(enemycurrent == current){
+            enemycurrent = 0;
         System.out.println("Game Over");
+        frame.dispose();
+        if(!lost){
+            lost = true;
+            mainmenu();
+        }
         return;
     }
         updateGrid();
     }
+    public static void mainmenu(){
+        if(lost == false){
+            return;
+        }
+        JFrame menu = new JFrame("Game Over");
+        menu.setSize(400, 250);
+        menu.setLocationRelativeTo(null);
+        menu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        menu.setLayout(new GridLayout(5, 1, 10, 10));
+        JLabel title = new JLabel(
+            "Game Over! Score: " + score,
+            JLabel.CENTER
+        );
+        JTextField rowInput = new JTextField("" + row);
+        JButton replayButton = new JButton("Replay");
+        JButton quitButton = new JButton("Quit");
+        menu.add(title);
+        menu.add(new JLabel("Grid Size:", JLabel.CENTER));
+        menu.add(rowInput);
+        menu.add(replayButton);
+        menu.add(quitButton);
+        replayButton.addActionListener(e -> {
+            try {
+                row = Integer.parseInt(rowInput.getText());
+
+                if(row < 5) row = 5;
+                if(row > 75) row = 75;
+                menu.dispose();
+                restartGame();
+            } catch(Exception ex) {
+                rowInput.setText("20");
+            }
+        });
+        quitButton.addActionListener(e -> System.exit(0));
+        menu.setVisible(true);
+    }
+    public static void restartGame() {
+        enemySpawned = false;
+        if(enemyTimer != null){
+            enemyTimer.stop();
+        }
+
+        frame.dispose();
+
+        lost = false;
+        score = 0;
+        current = 0;
+        enemycurrent = 0;
+
+        lastDirection = 1;
+        slowUntil = 0;
+        nextSlowMoveAt = 0;
+
+        startGame();
+    }
+    public static void setupControls() {
+    InputMap inputMap =
+        panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+    ActionMap actionMap = panel.getActionMap();
+
+    inputMap.put(KeyStroke.getKeyStroke("B"), "UpPressed");
+    actionMap.put("UpPressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            evilcreature();
+            updateGrid();
+        }
+    });
+
+    inputMap.put(KeyStroke.getKeyStroke("W"), "WPressed");
+    actionMap.put("WPressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            moveplayer(0);
+            lastDirection = 0;
+        }
+    });
+
+    inputMap.put(KeyStroke.getKeyStroke("S"), "SPressed");
+    actionMap.put("SPressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            moveplayer(1);
+            lastDirection = 1;
+        }
+    });
+
+    inputMap.put(KeyStroke.getKeyStroke("A"), "APressed");
+    actionMap.put("APressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            moveplayer(2);
+            lastDirection = 2;
+        }
+    });
+
+    inputMap.put(KeyStroke.getKeyStroke("D"), "DPressed");
+    actionMap.put("DPressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            moveplayer(3);
+            lastDirection = 3;
+        }
+    });
+
+    inputMap.put(KeyStroke.getKeyStroke("SPACE"), "SpacePressed");
+    actionMap.put("SpacePressed", new AbstractAction() {
+        public void actionPerformed(ActionEvent e) {
+            otherjump(lastDirection, current);
+        }
+    });
+}
 }
