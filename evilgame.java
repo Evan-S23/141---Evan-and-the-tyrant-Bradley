@@ -49,6 +49,7 @@ public class evilgame {
     static int[] traps = new int[row * row];
     static JFrame frame = new JFrame("Escape Room");
     static boolean lost = false;
+    static int time = 600;
 //creates a grid of row^2 buttons
     public static void initializeGrid() {
         panel.removeAll();
@@ -78,9 +79,21 @@ public class evilgame {
             }
     }
     public static void makecoins() {
+        int numcoins = 0;
         for (int i = 0; i < coins.length; i++) {
             if (positions[i] == 0 && Math.random() < 0.1) {
                 coins[i] = 1;
+                numcoins++;
+            }
+        }
+        if(numcoins == 0){
+            System.out.println("Game Over");
+            frame.dispose();
+            if(!lost){
+                lost = true;
+                mainmenu();
+                time*=0.8;
+                time = (int)time;
             }
         }
     }
@@ -229,6 +242,7 @@ public static int othernextposition(int position, String direction, int[] positi
 }
 //changes cell color based on the positions array
 public static void updateGrid() {
+    int numcoins = 0;
     for (int i = 0; i < positions.length; i++) {
         Color color;
         cells[i].setIcon(null);
@@ -252,6 +266,7 @@ public static void updateGrid() {
                 if (coins[i] == 1) {
                     color = new Color(255, 223, 0);
                     cells[i].setIcon(coinIcon);
+                    numcoins++;
                 }
                 if (traps[i] == 1) {
                     color = new Color(180, 180, 180);
@@ -261,6 +276,16 @@ public static void updateGrid() {
     }
     scoreLabel.setText("Score: " + score);
     panel.repaint();
+    if(numcoins == 0){
+        System.out.println("Game Over");
+        frame.dispose();
+        if(!lost){
+            lost = true;
+            mainmenu();
+        }
+        time*=0.8;
+        time = (int)time; 
+    }
 }
 // creates walls
 public static void makewalls() {
@@ -419,7 +444,7 @@ public static void evilcreature() {
     //draws the enemy
     positions[starting] = 4;
     enemycurrent = starting;
-    enemyTimer = new Timer(1000, e -> {
+    enemyTimer = new Timer(time, e -> {
         int[] route = findroute(enemycurrent, current);
         if(route.length > 0){
             moveenemy(enemycurrent, route[0]);
@@ -553,18 +578,14 @@ public static void evilcreature() {
         if(enemyTimer != null){
             enemyTimer.stop();
         }
-
         frame.dispose();
-
         lost = false;
         score = 0;
         current = 0;
         enemycurrent = 0;
-
         lastDirection = 1;
         slowUntil = 0;
         nextSlowMoveAt = 0;
-
         startGame();
     }
     //Sets up the key action events
